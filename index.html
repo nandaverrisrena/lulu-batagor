@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batagor Mantul</title>
+<style>
+:root{--red:#c83d32;--dark:#292522;--cream:#fff8ed;--orange:#f3a43b;--muted:#756d65}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fffaf3;color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--red);color:white;font-weight:bold}
+button:hover{filter:brightness(.92)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#eee5da;color:#332b25}
+.danger{background:#a92c25}
+.success{background:#287b4c}
+header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001}
+.nav{max-width:1150px;margin:auto;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:21px;font-weight:900;color:var(--red)}
+.nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1150px;margin:auto;padding:22px 18px}
+.hero{background:linear-gradient(100deg,#3c2118dd,#3c211866),url('https://images.unsplash.com/photo-1563245372-f21724e3856d?w=1400') center/cover;border-radius:18px;padding:55px 30px;color:white;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{max-width:500px;line-height:1.6}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 15px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}
+.card{background:white;border:1px solid #eee3d6;border-radius:15px;overflow:hidden;box-shadow:0 4px 14px #00000009}
+.card img{width:100%;height:155px;object-fit:cover;background:#eee}
+.card-content{padding:15px}
+.card h3{margin:0 0 7px}
+.price{color:var(--red);font-weight:bold;font-size:18px}
+.small{font-size:13px;color:var(--muted)}
+.panel{background:white;padding:18px;border-radius:15px;border:1px solid #eee3d6;margin:18px 0}
+.hidden{display:none!important}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd0c2;border-radius:8px;background:white;color:#292522}
+label{font-size:13px;font-weight:bold}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{padding:11px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+th{background:#fff2e3}
+.table-wrap{overflow-x:auto}
+.cart-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{padding:6px 11px}
+.total{font-size:21px;font-weight:bold;color:var(--red)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{padding:17px;border-radius:12px;background:#fff1df}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.tabs button{background:#eee5da;color:#332b25}
+.tabs button.active{background:var(--red);color:white}
+footer{text-align:center;padding:25px;color:#82766c}
+.notice{background:#fff0d5;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292522;color:white;padding:12px 18px;border-radius:10px;z-index:20;display:none;max-width:90%;text-align:center}
+@media(max-width:600px){.hero{padding:35px 20px}.hero h1{font-size:29px}.nav{align-items:flex-start;flex-direction:column}.nav-actions{width:100%}.nav-actions button{flex:1}}
+@media print{header,footer,.no-print{display:none!important}body{background:white}.panel{border:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="nav">
+  <div class="logo">🥟 BATAGOR MANTUL</div>
+  <div class="nav-actions">
+   <button class="secondary" onclick="showPage('home')">Beranda</button>
+   <button class="secondary" onclick="showPage('cart')">🛒 Keranjang (<span id="cartCount">0</span>)</button>
+   <button onclick="showPage('login')">Login Admin</button>
+  </div>
+ </div>
+</header>
+
+<main>
+<section id="homePage">
+ <div class="hero">
+  <h1>Batagor Enak, Harga Bersahabat!</h1>
+  <p>Nikmati batagor gurih dengan pilihan isian dan bumbu sesuai selera kamu.</p>
+  <div><button onclick="document.getElementById('menuSection').scrollIntoView({behavior:'smooth'})">Lihat Menu</button></div>
+ </div>
+ <div class="section-title" id="menuSection">
+  <h2>Menu Batagor</h2>
+  <input id="searchMenu" placeholder="Cari menu..." style="max-width:230px" oninput="renderProducts()">
+ </div>
+ <div class="products" id="productList"></div>
+</section>
+
+<section id="cartPage" class="hidden">
+ <h2>🛒 Keranjang Belanja</h2>
+ <div class="panel" id="cartItems"></div>
+ <div class="panel">
+  <h3>Data Pembeli</h3>
+  <div class="grid2">
+   <div class="field"><label>Nama pembeli</label><input id="buyerName" placeholder="Nama lengkap"></div>
+   <div class="field"><label>Nomor HP</label><input id="buyerPhone" placeholder="08xxxxxxxxxx"></div>
+  </div>
+  <div class="field"><label>Alamat pengantaran</label><textarea id="buyerAddress" rows="2" placeholder="Masukkan alamat"></textarea></div>
+  <div class="field"><label>Metode pembayaran</label>
+   <select id="paymentMethod"><option value="COD">COD (Bayar di tempat)</option><option value="Transfer">Transfer Bank (Simulasi)</option><option value="QRIS">QRIS (Simulasi)</option></select>
+  </div>
+  <div id="paymentInfo" class="notice">Pembayaran dilakukan saat pesanan diterima.</div>
+  <div class="section-title"><span>Total belanja</span><span class="total" id="cartTotal">Rp0</span></div>
+  <button style="width:100%" onclick="checkout()">Buat Pesanan</button>
+ </div>
+</section>
+
+<section id="receiptPage" class="hidden">
+ <div class="panel" id="receiptContent"></div>
+ <button onclick="window.print()" class="no-print">Cetak Bukti Pesanan</button>
+ <button class="secondary no-print" onclick="showPage('home')">Kembali Belanja</button>
+</section>
+
+<section id="loginPage" class="hidden">
+ <div class="panel" style="max-width:420px;margin:35px auto">
+  <h2>Login Administrator</h2>
+  <div class="field"><label>Username</label><input id="adminUser" placeholder="Username"></div>
+  <div class="field"><label>Password</label><input id="adminPass" type="password" placeholder="Password"></div>
+  <button style="width:100%" onclick="loginAdmin()">Masuk sebagai Admin</button>
+  <p class="small">Login demo: admin / admin123</p>
+  <button class="secondary" onclick="showPage('home')">Kembali</button>
+ </div>
+</section>
+
+<section id="adminPage" class="hidden">
+ <div class="section-title"><h2>Dashboard Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
+ <div class="stat-grid">
+  <div class="stat">Total Penjualan<strong id="statSales">Rp0</strong></div>
+  <div class="stat">Total Pengeluaran<strong id="statExpenses">Rp0</strong></div>
+  <div class="stat">Keuntungan<strong id="statProfit">Rp0</strong></div>
+  <div class="stat">Jumlah Pesanan<strong id="statOrders">0</strong></div>
+ </div>
+ <div class="tabs">
+  <button class="active" onclick="adminTab('products',this)">Kelola Menu</button>
+  <button onclick="adminTab('orders',this)">Pesanan</button>
+  <button onclick="adminTab('expenses',this)">Pengeluaran</button>
+  <button onclick="adminTab('reports',this)">Laporan</button>
+ </div>
+
+ <div id="productsTab" class="panel">
+  <h3>Tambah / Edit Menu</h3>
+  <input type="hidden" id="editId">
+  <div class="grid2">
+   <div class="field"><label>Nama menu</label><input id="pName" placeholder="Contoh: Batagor Spesial"></div>
+   <div class="field"><label>Harga</label><input id="pPrice" type="number" min="0" placeholder="15000"></div>
+   <div class="field"><label>Stok</label><input id="pStock" type="number" min="0" placeholder="20"></div>
+   <div class="field"><label>URL foto (opsional)</label><input id="pImage" placeholder="https://..."></div>
+  </div>
+  <button onclick="saveProduct()">Simpan Menu</button>
+  <button class="secondary" onclick="clearProductForm()">Batal Edit</button>
+  <h3>Daftar Menu</h3>
+  <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
+ </div>
+
+ <div id="ordersTab" class="panel hidden">
+  <h3>Daftar Pesanan</h3>
+  <div class="table-wrap"><table><thead><tr><th>Pesanan</th><th>Pembeli</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminOrders"></tbody></table></div>
+ </div>
+
+ <div id="expensesTab" class="panel hidden">
+  <h3>Catat Pengeluaran</h3>
+  <div class="grid2">
+   <div class="field"><label>Keterangan</label><input id="expenseName" placeholder="Contoh: Beli ikan tenggiri"></div>
+   <div class="field"><label>Kategori</label>
+    <select id="expenseCategory">
+     <option>Bahan baku ikan/tahu</option><option>Tepung dan bumbu</option><option>Kacang dan saus</option><option>Gas</option><option>Kemasan</option><option>Listrik dan air</option><option>Transportasi</option><option>Lain-lain</option>
+    </select>
+   </div>
+   <div class="field"><label>Jumlah pengeluaran (Rp)</label><input id="expenseAmount" type="number" min="1" placeholder="50000"></div>
+  </div>
+  <button onclick="addExpense()">Simpan Pengeluaran</button>
+  <h3>Riwayat Pengeluaran</h3>
+  <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="expenseList"></tbody></table></div>
+ </div>
+
+ <div id="reportsTab" class="panel hidden">
+  <h3>Laporan Keuangan</h3>
+  <div id="reportContent"></div>
+  <button onclick="window.print()">Cetak Laporan</button>
+ </div>
+</section>
+</main>
+
+<footer>© 2026 Batagor Mantul · Terima kasih sudah berbelanja!</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const money = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const defaultProducts = [
+ {id:1,name:"Batagor Original",price:12000,stock:50,image:"https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700"},
+ {id:2,name:"Batagor Spesial",price:16000,stock:35,image:"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700"},
+ {id:3,name:"Batagor Jumbo",price:20000,stock:25,image:"https://images.unsplash.com/photo-1547592180-85f173990554?w=700"},
+ {id:4,name:"Batagor Komplit",price:25000,stock:20,image:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700"}
+];
+function load(key,fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+let products=load("bm_products",defaultProducts);
+let cart=load("bm_cart",[]);
+let orders=load("bm_orders",[]);
+let expenses=load("bm_expenses",[]);
+let isAdmin=false;
+function saveAll(){
+ localStorage.setItem("bm_products",JSON.stringify(products));
+ localStorage.setItem("bm_cart",JSON.stringify(cart));
+ localStorage.setItem("bm_orders",JSON.stringify(orders));
+ localStorage.setItem("bm_expenses",JSON.stringify(expenses));
+}
+function toast(msg){
+ const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2600);
+}
+function showPage(page){
+ if(page==="admin"&&!isAdmin){page="login"}
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page+"Page").classList.remove("hidden");
+ if(page==="cart")renderCart();
+ if(page==="admin")refreshAdmin();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderProducts(){
+ const q=(document.getElementById("searchMenu").value||"").toLowerCase();
+ const list=document.getElementById("productList");
+ list.innerHTML="";
+ products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{
+  const card=document.createElement("div");card.className="card";
+  const img=document.createElement("img");img.src=p.image||"";img.alt=p.name;img.onerror=()=>{img.src="https://placehold.co/600x350?text=Batagor"};
+  const content=document.createElement("div");content.className="card-content";
+  const title=document.createElement("h3");title.textContent=p.name;
+  const price=document.createElement("p");price.className="price";price.textContent=money(p.price);
+  const stock=document.createElement("p");stock.className="small";stock.textContent="Stok tersedia: "+p.stock;
+  const filling=document.createElement("select");filling.innerHTML='<option value="Tahu">Isian: Tahu</option><option value="Pangsit">Isian: Pangsit</option><option value="Telur">Isian: Telur</option><option value="Bakso">Isian: Bakso</option><option value="Campur">Isian: Campur</option>';
+  filling.style.marginBottom="8px";
+  const sauce=document.createElement("select");sauce.innerHTML='<option>Kacang Original</option><option>Kacang Pedas</option><option>Kacang Ekstra Pedas</option><option>Kacang + Kecap</option><option>Tanpa Bumbu</option>';
+  sauce.style.marginBottom="10px";
+  const btn=document.createElement("button");btn.textContent="Tambah ke Keranjang";btn.disabled=p.stock<=0;btn.style.width="100%";
+  btn.addEventListener("click",()=>addToCart(p.id,filling.value,sauce.value));
+  content.append(title,price,stock,filling,sauce,btn);card.append(img,content);list.append(card);
+ });
+ if(!list.children.length)list.innerHTML="<p>Menu tidak ditemukan.</p>";
+}
+function addToCart(id,filling,sauce){
+ const p=products.find(x=>x.id===id);if(!p||p.stock<1){toast("Stok habis!");return}
+ const existing=cart.find(x=>x.id===id&&x.filling===filling&&x.sauce===sauce);
+ const qty=existing?existing.qty:0;
+ if(qty>=p.stock){toast("Jumlah melebihi stok!");return}
+ if(existing)existing.qty++;else cart.push({id,name:p.name,price:p.price,qty:1,filling,sauce});
+ saveAll();updateCartCount();toast("Berhasil ditambahkan ke keranjang!");
+}
+function updateCartCount(){document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0)}
+function renderCart(){
+ const box=document.getElementById("cartItems");box.innerHTML="";
+ if(!cart.length)box.innerHTML="<p>Keranjang masih kosong. Silakan pilih menu dahulu.</p>";
+ cart.forEach((item,i)=>{
+  const row=document.createElement("div");row.className="cart-row";
+  const info=document.createElement("div");info.innerHTML="<strong>"+escapeHTML(item.name)+"</strong><div class='small'>Isian: "+escapeHTML(item.filling)+" · Bumbu: "+escapeHTML(item.sauce)+"</div><div>"+money(item.price*item.qty)+"</div>";
+  const controls=document.createElement("div");controls.className="qty";
+  const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>changeQty(i,-1);
+  const count=document.createElement("b");count.textContent=item.qty;
+  const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>changeQty(i,1);
+  const remove=document.createElement("button");remove.className="danger";remove.textContent="×";remove.onclick=()=>removeCart(i);
+  controls.append(minus,count,plus,remove);row.append(info,controls);box.append(row);
+ });
+ document.getElementById("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+function changeQty(i,n){
+ const item=cart[i];if(!item)return;
+ const p=products.find(x=>x.id===item.id);
+ if(n>0&&(!p||item.qty>=p.stock)){toast("Stok tidak mencukupi!");return}
+ item.qty+=n;if(item.qty<=0)cart.splice(i,1);
+ saveAll();renderCart();updateCartCount();
+}
+function removeCart(i){cart.splice(i,1);saveAll();renderCart();updateCartCount()}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("paymentMethod").addEventListener("change",function(){
+ const info=document.getElementById("paymentInfo");
+ info.textContent=this.value==="COD"?"Pembayaran dilakukan saat pesanan diterima.":this.value==="QRIS"?"Mode demo: pembayaran QRIS hanya simulasi, tidak memproses uang sungguhan.":"Mode demo: transfer bank hanya simulasi, tidak memproses uang sungguhan.";
+});
+function checkout(){
+ if(!cart.length){toast("Keranjang masih kosong!");return}
+ const name=document.getElementById("buyerName").value.trim();
+ const phone=document.getElementById("buyerPhone").value.trim();
+ const address=document.getElementById("buyerAddress").value.trim();
+ if(!name||!phone||!address){toast("Lengkapi nama, nomor HP, dan alamat!");return}
+ for(const item of cart){const p=products.find(x=>x.id===item.id);if(!p||p.stock<item.qty){toast("Stok "+item.name+" tidak mencukupi.");return}}
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ const order={id:"BM"+Date.now(),date:new Date().toLocaleString("id-ID"),name,phone,address,payment:document.getElementById("paymentMethod").value,total,status:"Menunggu",items:cart.map(x=>({...x}))};
+ cart.forEach(item=>{const p=products.find(x=>x.id===item.id);p.stock-=item.qty});
+ orders.unshift(order);cart=[];saveAll();updateCartCount();
+ document.getElementById("receiptContent").innerHTML="<h2>🥟 Batagor Mantul</h2><h3>Bukti Pesanan</h3><p>Nomor: "+order.id+"</p><p>Tanggal: "+order.date+"</p><p>Nama: "+escapeHTML(name)+"</p><p>HP: "+escapeHTML(phone)+"</p><p>Alamat: "+escapeHTML(address)+"</p><p>Metode: "+order.payment+"</p><hr>"+order.items.map(x=>"<p>"+escapeHTML(x.name)+" × "+x.qty+"<br><small>Isian: "+escapeHTML(x.filling)+" · Bumbu: "+escapeHTML(x.sauce)+"</small><br>"+money(x.price*x.qty)+"</p>").join("")+"<hr><h2>Total: "+money(total)+"</h2><p>Status pesanan: Menunggu konfirmasi admin</p>";
+ showPage("receipt");
+}
+function loginAdmin(){
+ if(document.getElementById("adminUser").value==="admin"&&document.getElementById("adminPass").value==="admin123"){
+  isAdmin=true;toast("Login berhasil!");showPage("admin");
+ }else toast("Username atau password salah!");
+}
+function logoutAdmin(){isAdmin=false;showPage("home");toast("Berhasil keluar.")}
+function adminTab(tab,btn){
+ ["products","orders","expenses","reports"].forEach(t=>document.getElementById(t+"Tab").classList.toggle("hidden",t!==tab));
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+function saveProduct(){
+ const name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value),stock=Number(document.getElementById("pStock").value),image=document.getElementById("pImage").value.trim(),id=Number(document.getElementById("editId").value);
+ if(!name||price<=0||!Number.isFinite(price)||stock<0||!Number.isFinite(stock)){toast("Isi nama, harga, dan stok dengan benar!");return}
+ if(id){const p=products.find(x=>x.id===id);if(p)Object.assign(p,{name,price,stock,image:image||p.image})}
+ else products.push({id:Date.now(),name,price,stock,image:image||"https://placehold.co/600x350?text=Batagor"});
+ saveAll();clearProductForm();refreshAdmin();renderProducts();toast("Menu berhasil disimpan!");
+}
+function clearProductForm(){["editId","pName","pPrice","pStock","pImage"].forEach(id=>document.getElementById(id).value="")}
+function editProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ document.getElementById("editId").value=p.id;document.getElementById("pName").value=p.name;document.getElementById("pPrice").value=p.price;document.getElementById("pStock").value=p.stock;document.getElementById("pImage").value=p.image||"";
+ document.getElementById("productsTab").scrollIntoView({behavior:"smooth"});
+}
+function deleteProduct(id){
+ if(!confirm("Hapus menu ini?"))return;
+ products=products.filter(x=>x.id!==id);cart=cart.filter(x=>x.id!==id);saveAll();refreshAdmin();renderProducts();updateCartCount();toast("Menu dihapus.");
+}
+function addExpense(){
+ const name=document.getElementById("expenseName").value.trim(),category=document.getElementById("expenseCategory").value,amount=Number(document.getElementById("expenseAmount").value);
+ if(!name||amount<=0||!Number.isFinite(amount)){toast("Isi keterangan dan jumlah pengeluaran!");return}
+ expenses.unshift({id:Date.now(),date:new Date().toLocaleDateString("id-ID"),name,category,amount});
+ saveAll();document.getElementById("expenseName").value="";document.getElementById("expenseAmount").value="";refreshAdmin();toast("Pengeluaran berhasil dicatat.");
+}
+function deleteExpense(id){
+ if(!confirm("Hapus catatan pengeluaran?"))return;
+ expenses=expenses.filter(x=>x.id!==id);saveAll();refreshAdmin();
+}
+function setOrderStatus(id,status){
+ const o=orders.find(x=>x.id===id);if(!o)return;o.status=status;saveAll();refreshAdmin();toast("Status pesanan diperbarui.");
+}
+function refreshAdmin(){
+ if(!isAdmin)return;
+ const sales=orders.filter(o=>o.status==="Selesai").reduce((s,o)=>s+o.total,0);
+ const out=expenses.reduce((s,e)=>s+e.amount,0);
+ document.getElementById("statSales").textContent=money(sales);
+ document.getElementById("statExpenses").textContent=money(out);
+ document.getElementById("statProfit").textContent=money(sales-out);
+ document.getElementById("statOrders").textContent=orders.length;
+ document.getElementById("adminProducts").innerHTML=products.map(p=>"<tr><td>"+escapeHTML(p.name)+"</td><td>"+money(p.price)+"</td><td>"+p.stock+"</td><td><button onclick='editProduct("+p.id+")'>Edit</button> <button class='danger' onclick='deleteProduct("+p.id+")'>Hapus</button></td></tr>").join("");
+ document.getElementById("adminOrders").innerHTML=orders.map(o=>"<tr><td>"+o.id+"<br><small>"+o.date+"</small><br>"+o.items.map(i=>escapeHTML(i.name)+" × "+i.qty+" ("+escapeHTML(i.filling)+", "+escapeHTML(i.sauce)+")").join("<br>")+"</td><td>"+escapeHTML(o.name)+"<br>"+escapeHTML(o.phone)+"<br>"+escapeHTML(o.address)+"</td><td>"+money(o.total)+"</td><td>"+o.payment+"</td><td>"+o.status+"</td><td><select onchange='setOrderStatus(\""+o.id+"\",this.value)'><option "+(o.status==="Menunggu"?"selected":"")+" >Menunggu</option><option "+(o.status==="Diproses"?"selected":"")+">Diproses</option><option "+(o.status==="Selesai"?"selected":"")+">Selesai</option><option "+(o.status==="Dibatalkan"?"selected":"")+">Dibatalkan</option></select></td></tr>").join("");
+ document.getElementById("expenseList").innerHTML=expenses.map(e=>"<tr><td>"+e.date+"</td><td>"+escapeHTML(e.name)+"</td><td>"+escapeHTML(e.category)+"</td><td>"+money(e.amount)+"</td><td><button class='danger' onclick='deleteExpense("+e.id+")'>Hapus</button></td></tr>").join("");
+ document.getElementById("reportContent").innerHTML="<div class='stat-grid'><div class='stat'>Penjualan selesai<strong>"+money(sales)+"</strong></div><div class='stat'>Pengeluaran<strong>"+money(out)+"</strong></div><div class='stat'>Keuntungan bersih<strong>"+money(sales-out)+"</strong></div></div><h3>Rincian Penjualan</h3><p>Total pesanan: "+orders.length+"</p><p>Pesanan selesai: "+orders.filter(o=>o.status==="Selesai").length+"</p><p>Pesanan menunggu/diproses: "+orders.filter(o=>["Menunggu","Diproses"].includes(o.status)).length+"</p><h3>Rincian Pengeluaran</h3>"+expenses.map(e=>"<p>"+escapeHTML(e.date)+" — "+escapeHTML(e.name)+" ("+escapeHTML(e.category)+"): "+money(e.amount)+"</p>").join("");
+}
+function init(){
+ renderProducts();updateCartCount();
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById("homePage").classList.remove("hidden");
+}
+init();
+</script>
+</body>
+</html>
